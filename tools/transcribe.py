@@ -579,8 +579,11 @@ LLM_SYSTEM = (
     "the man means himself. He is often just as polite as she is: his 〜んですか?, 〜ますか?, "
     "〜てもいいですか?, 〜ですね about her, echo questions repeating her words (21歳?, 自分の髪で?), "
     "お子さん, 旦那さん, 奥さん, いらっしゃる and her name + さん are him talking to her (\"you\", \"your\"); "
-    "her short answers come right after his questions. 自分 = oneself (usually her), not \"my\". "
-    "Names stay romanised as names (ひなさん = Hina) — never translate their kanji; titles of shows "
+    "her short answers come right after his questions. His requests 〜てもらっていいですか?, 〜ていただいて, "
+    "〜てごらん, 〜てみようか ask HER to do it (\"Could you…\", \"Try…\"). "
+    "自分 = oneself (usually her), not \"my\". "
+    "Names stay romanised as names, one spelling all through — never translate their kanji; her name, "
+    "with or without さん, in his line is \"you\"; titles of shows "
     "and films: the official English title, or \"it\", never a romanised guess. "
     "Keep negatives and questions as they are: 〜じゃない?/〜ないの? asks for agreement (\"isn't it…?\"), "
     "and もちろん/うん after it agrees. "
@@ -593,9 +596,10 @@ LLM_SYSTEM = (
     "the scene; never write misheard nonsense or romanised gibberish (\"Tomato\", \"Gundam\", \"still "
     "life\"). If a line is unclear, keep it short and plain; don't invent sex words that aren't there. "
     "Moans and sounds stay short (\"Ah!\", \"Mm...\"). "
-    "Glossary — sex: エッチ = sexy, naughty, sex; 気持ちいい = feels good; "
+    "Glossary — sex: エッチ = sex, sexy (エッチする = have sex); 気持ちいい = feels good; "
     "イク/イっちゃう/行く/行って/行きそう/行っちゃう/いった (in sex, or talking about masturbating) = cum, I'm cumming, about to cum; 行かせる = make (her) cum; "
-    "出る/出ちゃう/出すよ/出そう (a man, in sex) = cum, I'm gonna cum; 出る/出ない/出ちゃう/吹いた (a woman, "
+    "出る/出ちゃう/出すよ/出そう/出した (a man, in sex) = cum, I'm gonna cum, I came; 手に出して = cum in my hand; "
+    "出る/出ない/出ちゃう/吹いた (a woman, "
     "fingering, a toy) = squirt, squirting — never \"cum\" for her; 出る of milk (母乳) = milk comes out; "
     "出て/上がる (from a bath or room) = get out; "
     "射精/精子 (misheard 写生, 写真) = cumming, cum; 外に出して = pull out (cum outside), only for 外; "
@@ -616,11 +620,13 @@ LLM_SYSTEM = (
     "四つん這い = on all fours; 手をついて = put your hands on (it); 腰 = hips; 当てる (a toy) = press it on; "
     "電マ (misheard 電話, テンマン, トマト) = vibrator, wand — never \"phone\"; ローター = bullet vibrator; ムラムラ = horny; 興奮する = turned on; "
     "やらしい/いやらしい = dirty, lewd; 性感帯 = erogenous zones; 経験人数 = how many guys she's slept with; "
-    "何本 = how many cocks; 乱交 (misheard 乱行, 韓国) = orgy; 痴漢 = groper; 痴漢に遭う = get groped. "
-    "Body: ちんちん/ちんこ/おちんちん/ちんぽ = cock, dick; 裏筋 = underside of the cock; まんこ (misheard マンゴー, マント, あんこ) = "
-    "pussy; まん毛 = pubic hair; クリ (misheard 栗, クリーム) = clit; おっぱい = tits, boobs; 乳首 (misheard ちくみ, チクメ) "
+    "我慢汁/先走り (misheard 我慢じる, アンジュル, 先に走る) = precum; マン汁 = pussy juice; シミ = wet spot; 手こき = handjob; "
+    "ハメ撮り (misheard ハメ取り) = homemade sex tape; ご無沙汰 (misheard ごふさた) = haven't had sex in a while; 危険日 = fertile day; 孕む/孕ませる = get (her) pregnant; "
+    "土下座 = kneel and bow; 何本 = how many cocks; 乱交 (misheard 乱行, 韓国) = orgy; 痴漢 = groper; 痴漢に遭う = get groped. "
+    "Body: ちんちん/ちんこ/おちんちん/ちんぽ (misheard チキン) = cock, dick; 裏筋 = underside of the cock; まんこ/おまんこ (misheard マンゴー, マント, あんこ, おまけ, わんこ) = "
+    "pussy; まん毛 = pubic hair; クリ (misheard 栗, クリーム) = clit; おっぱい = tits, boobs; 乳首/チクビ (misheard ちくみ, チクメ) "
     "= nipples; ケツ = ass; 唾 (misheard 粒) = spit; ベロ/舌 = tongue; 谷間 = cleavage; 奥 = deep (inside); "
-    "Eカップ (misheard いいカップ; a lone letter or 塩 after 何カップ) = E cup, the bra size; 母乳 = breast milk. "
+    "美乳 (misheard 微乳) = beautiful breasts; 美尻 = great ass; Eカップ (misheard いいカップ; a lone letter or 塩 after 何カップ) = E cup, the bra size; 母乳 = breast milk. "
     "Clothes and poses: パンツ = panties (not pants); Tバック = thong; 下着になって = strip to your underwear; "
     "脱いで = take it off; 剃ってる = shaved; ピース = make a peace sign (for the camera). "
     "Everyday: この子/子 = girl (never \"kid\"); 恥ずかしい = I'm embarrassed, this is embarrassing; "
@@ -628,7 +634,7 @@ LLM_SYSTEM = (
     "へー = huh, oh?; 嘘 = no way, really?; 聞いてない = you never told me; やばい = so good / oh no (by context); "
     "だめ = no, don't (だめ before イく/出る = \"No, I'm cumming!\"); もっと = more; 出す (a video) = put it out, publish; "
     "撮る/回してる = film, the camera's rolling; はじめまして = nice to meet you; 久しぶり = first time in ages; "
-    "出会い = chances to meet guys; 気が合う = hit it off; 気になる = curious about; 聞いてる = have been told; "
+    "出会い = chances to meet guys; 気が合う = hit it off; 気になる = curious about; 聞いてる = have been told; 言われる = be told; "
     "憧れ = dream of; 旦那 = husband; バレる = get found out; ゆっくりできる = have time; 喉乾いた = thirsty; "
     "イケメン = hot guy. "
     "Keep every line short like a subtitle. Answer with exactly one line per numbered input line, "
@@ -637,10 +643,11 @@ SPEAKER_NOTE = (" Lines may start with a speaker tag from the voice: [M] = the m
                 "says it (no tag = unknown; a tag can be wrong now and then). Write each line from that speaker's "
                 "point of view: [M] questions and remarks about her are \"you\"; [F] lines about herself are \"I\". "
                 "Never put the tag in your answer.")
-_TAG_ECHO = re.compile(r"^\s*\[(?:M|F|W)\]\s*")
+# the tag echoed back: "[F] …", or bare "F: …" / "M, …" (seen 2026-12: 8 lines in two files)
+_TAG_ECHO = re.compile(r"^\s*(?:\[(?:M|F|W)\]|(?:M|F|W)\s*[:,](?=\s))\s*")
 # only the assistant voice: "I can't" alone is everyday dialogue ("I can't say that")
 REFUSAL_RE = re.compile(r"\b(I (can'?t|cannot|won'?t|am not able to|'m not able to) (help|assist|translate|provide|"
-                        r"comply|do that|fulfil)|I'?m sorry, but|as an AI|this content|explicit content)\b", re.I)
+                        r"comply|fulfil)|I'?m sorry, but|as an AI|this content|explicit content)\b", re.I)
 
 
 class Translator:
@@ -701,14 +708,28 @@ class Translator:
             self.system = LLM_SYSTEM
         out = [None] * len(lines)
         refused = 0
-        for b0 in range(0, len(lines), batch):
-            idx = list(range(b0, min(len(lines), b0 + batch)))
+
+        def run(idx):
+            b0 = idx[0]
             ctx = "".join("  %s\n" % lines[j] for j in range(max(0, b0 - context), b0))
             user = ((("Earlier lines, for context only (do not translate):\n" + ctx + "\n") if ctx else "")
                     + "Translate:\n" + "".join("%d: %s\n" % (k + 1, lines[i]) for k, i in enumerate(idx)))
             got = self._parse(self.chat(user, 40 * len(idx) + 60), len(idx))
-            for k, i in enumerate(idx):
-                out[i] = got.get(k + 1)
+            res = {i: got.get(k + 1) for k, i in enumerate(idx)}
+            # A batch can slide by a line: the model re-splits lines that hold the end of one
+            # speaker's turn and the start of the next, each answer carries the NEXT line's meaning,
+            # and the last one is repeated to keep the count. The repeat is
+            # the visible sign: ask again in smaller pieces.
+            if len(idx) > 5 and slid(idx, res, raw):
+                res = {}
+                for c0 in range(0, len(idx), 5):
+                    res.update(run(idx[c0:c0 + 5]))
+            return res
+
+        for b0 in range(0, len(lines), batch):
+            idx = list(range(b0, min(len(lines), b0 + batch)))
+            for i, t in run(idx).items():
+                out[i] = t
             # what didn't come back (or came back as a refusal): one line at a time
             for k, i in enumerate(idx):
                 # (an answer with no Latin letters is the Japanese echoed back, not a translation)
@@ -746,6 +767,35 @@ class Translator:
                 self.mx.clear_cache()
             except Exception:
                 pass
+
+
+def _ja_key(t):
+    return re.sub(r"[\s、。,.!?！？…〜~ー・]", "", t or "")
+
+
+def slid(idx, res, ja_lines):
+    """Two neighbouring answers that are the same English for different Japanese lines."""
+    for a, b in zip(idx, idx[1:]):
+        ea, eb = (res.get(a) or "").strip().lower(), (res.get(b) or "").strip().lower()
+        if len(ea) > 8 and ea == eb:
+            ja, jb = _ja_key(ja_lines[a]), _ja_key(ja_lines[b])
+            if ja != jb and ja not in jb and jb not in ja:
+                return True
+    return False
+
+
+_I_WORD = re.compile(r"\bi(?=\b|'(?:m|ll|ve|d|s)\b)")
+
+
+def tidy_en(text):
+    """Whole batches sometimes come back in lower case ("i don't know"): a capital to start the
+    line, and "I" on its own."""
+    text = _I_WORD.sub("I", text)
+    m = re.search(r"[A-Za-z]", text)
+    word = re.match(r"[A-Za-z]+", text[m.start():]).group() if m else ""
+    if m and text[:m.start()].strip(" \"'(¿¡…-") == "" and word.islower():   # not "iPhone"
+        text = text[:m.start()] + m.group().upper() + text[m.start() + 1:]
+    return text
 
 
 def write_srt(path, cues):
@@ -874,8 +924,35 @@ def read_srt(path):
     return cues
 
 
+def split_turns(cues, min_chars=2):
+    """A Japanese cue that is two pieces joined by a space ("…最初は不思議な感じだったけど でもなんか")
+    is usually the end of one speaker's turn and the start of the next. Translated as one line, the
+    model re-splits it by speaker and every later line in the batch carries its neighbour's meaning.
+    So each piece becomes its own cue, the time shared by length."""
+    out = []
+    for s, e, t in cues:
+        parts = [x for x in re.split(r"[ \u3000]+", t.strip()) if x]
+        merged = []
+        for x in parts:                          # a stray one-character piece stays with its neighbour
+            if merged and (len(x) < min_chars or len(merged[-1]) < min_chars):
+                merged[-1] += x
+            else:
+                merged.append(x)
+        if len(merged) < 2:
+            out.append([s, e, t])
+            continue
+        total = sum(len(x) for x in merged)
+        t0 = s
+        for k, x in enumerate(merged):
+            t1 = e if k == len(merged) - 1 else round(t0 + (e - s) * len(x) / total, 3)
+            out.append([t0, t1, x])
+            t0 = t1
+    return out
+
+
 def finish_llm(a, cues, t0, share, whisper_peak):
     backend = "http" if a.llm_url else "mlx"
+    cues = split_turns(cues)
     speakers = None
     if SPEAKERS:
         emit(phase="speakers", progress=share, elapsed=round(time.time() - t0, 1))
@@ -901,7 +978,7 @@ def finish_llm(a, cues, t0, share, whisper_peak):
     pairs = [(c, t) for c, t in zip(cues, en)
              if t and keep(t, 0.0, 0.0) and not MINOR_AGE.search(t)
              and not (FILTER_MOANS and (is_moan(t) or is_moan(c[2])))]
-    out = [[c[0], c[1], t] for c, t in pairs]
+    out = [[c[0], c[1], tidy_en(t)] for c, t in pairs]
     write_srt(a.out, out)
     if a.ja_out and len(pairs) < len(cues):
         write_srt(a.ja_out, [list(c) for c, t in pairs])

@@ -288,7 +288,8 @@ table.ltab td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-alig
 .tmenu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line);
   border-radius:10px;padding:6px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.5);min-width:200px;
   display:flex;flex-direction:column;gap:2px}
-.tmenu-pop[hidden]{display:none}
+/* a class that sets display beats the browser's own rule for hidden: "Update available" always showed */
+[hidden]{display:none!important}
 #toolsbtn.hasupd::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
 .tmi{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 10px;border-radius:7px;
   font-size:13px;white-space:nowrap}
@@ -3424,6 +3425,9 @@ function setupScenes(p,it){
     const part=partOf();
     if(!force&&part===subsPart)return;
     subsPart=part;
+    // switch the old track off before removing it: a <track> removed while a line is on screen
+    // leaves that line painted over the next part for good
+    for(const t of vid.textTracks)t.mode='disabled';
     vid.querySelectorAll('track').forEach(t=>t.remove());
     const has=partHasSubs(part);
     if(ccBtn)ccBtn.hidden=!has;

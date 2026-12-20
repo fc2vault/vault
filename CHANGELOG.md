@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.13.3 — Cleaner subtitles
+
+- **Fixed: "⬆ Update available" was always in the Tools menu**, even on the newest version, while
+  Settings → Updates rightly said "Up to date". It now shows only when there is an update.
+- **Player: a subtitle line no longer sticks after switching parts.** Moving to another part while a
+  line was on screen left that line painted over the new part until the player was closed.
+- **Subtitles: fewer wrong lines** in newly made files (existing subtitles stay as they are;
+  transcribe a movie again to get the better version):
+  - A Japanese line holding the end of one person's turn and the start of the other's is now
+    translated as two lines. Before, the next few English lines could each show the line after
+    theirs.
+  - The translator's echo of a speaker tag ("F: …", "M, …") no longer ends up in the subtitle.
+  - A line that just says "I can't do that" was taken for a refusal and left in Japanese.
+  - Whole batches that came back in lower case ("i don't know") get their capitals.
+  - A batch whose English slid by a line is asked again in smaller pieces.
+  - The glossary knows more everyday and adult vocabulary and common mishearings of it, and his
+    polite requests are read as things he asks her to do.
+
 ## 1.13.2 — Previews that land where you point
 
 - **Fixed: the scrub preview and the video didn't match after a seek.** Preview frames are taken
