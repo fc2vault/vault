@@ -9,11 +9,12 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $Dl = Join-Path $Out "_downloads"; New-Item -ItemType Directory -Force -Path $Dl | Out-Null
 
 # Pinned inputs with checksums: standalone CPython and an LGPL ffmpeg build (BtbN/FFmpeg-Builds).
+# BtbN deletes daily builds after two weeks; the last build of a month stays for two years: pin only those.
 $Inputs = @(
   @{ Url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.12.16%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz";
      File = "win-python.tar.gz"; Sha = "355ee61b8207b91574491b1c6dc9b0ebb4408fc56bfafe498f3ef439314b52dc" },
-  @{ Url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-20-12-40/ffmpeg-n8.1.3-39-g660b5aa7db-win64-lgpl-8.1.zip";
-     File = "win-ffmpeg.zip"; Sha = "a16d63673d8b28ec0b4fb7311677fd8f6fa9f221f40bf00b48c01ce8e9122be8" }
+  @{ Url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-win64-lgpl-8.1.zip";
+     File = "win-ffmpeg.zip"; Sha = "a38f0e8a61686838186ac51e7b81afe3e23a5950b5e9346b38114689da8e02bc" }
 )
 foreach ($i in $Inputs) {
   $f = Join-Path $Dl $i.File
