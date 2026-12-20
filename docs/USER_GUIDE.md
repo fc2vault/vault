@@ -8,6 +8,7 @@ A feature‑by‑feature walkthrough. To install, download Vault for Mac or Wind
 2. [Filtering & sorting](#2-filtering--sorting)
 3. [The wishlist](#3-the-wishlist)
 4. [Playing a movie](#4-playing-a-movie)
+    - [Keyboard shortcuts](#keyboard-shortcuts)
 5. [Editing a movie](#5-editing-a-movie)
 6. [Multi-select: bulk-assign an actress](#6-multi-select-bulk-assign-an-actress)
 7. [Import from your download folder](#7-import-from-your-download-folder)
@@ -92,7 +93,33 @@ Click any owned card to open the detail/player view.
   - **Subtitles:** a movie with subtitles shows a **CC** button in the control bar (or press `v`); `y` / `c` jump to the previous / next line. The right panel's **💬 Transcribe (JA → EN)** makes them for this movie — see [§12](#12-subtitles-japanese--english).
   - **Volume:** hover the speaker icon and a slider unfolds next to it; the level and mute state are remembered across movies. Clicking the speaker mutes, clicking it again brings the previous level back.
 
-**Keyboard:** `space` or `s` play‑pause · `q` / `e` seek ∓10s (`shift`: ∓5s) · `a` / `d` previous / next marker start *or end* (start, end, next start … — handy for tagging) · `y` / `c` previous / next subtitle line · `←`/`→` previous / next scene (`shift`: seek ∓60s) · `v` subtitles on/off · `↑`/`↓` volume · `m` mute · `f` fullscreen · `t` theater · `0–9` jump to % · `<`/`>` speed.
+### Keyboard shortcuts
+
+With a movie open:
+
+| Key | What it does |
+|---|---|
+| `space` or `s` | play / pause |
+| `q` / `e` | back / forward 10 seconds (with `shift`: 5 seconds) |
+| `shift` + `←` / `→` | back / forward 60 seconds |
+| `←` / `→` | previous / next scene |
+| `a` / `d` | previous / next marker, start *or end* (start, end, next start …) |
+| `y` / `c` | previous / next subtitle line |
+| `v` | subtitles on / off |
+| `↑` / `↓` | louder / quieter |
+| `m` | mute |
+| `f` | fullscreen |
+| `t` | theater mode |
+| `0` – `9` | jump to 0 % – 90 % of the movie |
+| `<` / `>` (or `,` / `.`) | slower / faster |
+
+Anywhere:
+
+| Key | What it does |
+|---|---|
+| `/` | jump to the search box |
+| `esc` | close the topmost thing |
+| `shift` / `⌘` + click on posters | select several movies |
 
 
 > `q` `e`, `a` `s` `d` and `y` `c` all sit under the left hand (on a QWERTZ keyboard), so the right one can stay on the mouse.
@@ -358,11 +385,23 @@ another.
   environment, about 1 GB); the models download the first time you
   transcribe (Whisper ~1.6 GB, the translator ~2.3 GB on a Mac). Or point **Python** at one you
   installed yourself.
-- **Engine:** *auto* picks the fastest installed (mlx on an Apple Silicon Mac, faster‑whisper
-  elsewhere). **Model:** large‑v3 (best), medium or small.
-- **Translation:** *Whisper + LLM* (default — Whisper writes the Japanese, a small local model
-  translates it with the conversation as context) or *Whisper only* (faster, rougher). On Windows /
-  Linux, run Ollama or LM Studio and enter its **server address** and **model** here.
+- **Speech recognition:** who writes down the Japanese.
+  - **Apple + Whisper large** — the best. The recognition built into macOS and Whisper both listen,
+    and the translator compares the two. Needs macOS 26 or later on Apple Silicon.
+  - **Apple** — the fastest on a Mac (same requirements). Whisper only fills in where Apple wrote
+    nothing; weaker on whispering.
+  - **Whisper large** — the most accurate on its own, on every computer. A second menu picks the
+    *compressed* build or the *full* one (16 GB of memory and up).
+  - **Whisper turbo** — a little faster than large, but misses more lines.
+  - **Whisper medium / small** — rougher; for little memory or quick drafts.
+
+  The menu next to it is the **engine**, the program that runs Whisper: *auto* picks the fastest
+  installed (mlx on an Apple Silicon Mac, faster‑whisper elsewhere).
+- **Translation:** *Transcript + LLM* (default: the Japanese is written down first, then a local model
+  translates it with the conversation as context) or *Whisper only* (faster, rougher; not with Apple
+  or turbo, which only write Japanese). On Apple Silicon the translator is Qwen3‑4B, or Gemma 4 12B /
+  26B for Macs with 16 / 24 GB of memory. On Windows / Linux, run Ollama or LM Studio and enter its
+  **server address** and **model** here.
 
 ### HTTPS
 

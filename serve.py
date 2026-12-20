@@ -92,7 +92,7 @@ import vault_service
 # Writable data dir. Dev / portable-folder use keeps everything next to serve.py (HERE).
 # A macOS .app (read-only in /Applications) sets VAULT_DATA to a user folder
 # (~/Library/Application Support/Vault) so cache/config/DB land somewhere writable.
-VAULT_VERSION = "1.13.3"
+VAULT_VERSION = "1.14.0"
 # Training mode (editing scene markers to make training data) is the author's own workflow, not part
 # of the public package: make_release.sh --public sets this to False, which hides the switch and
 # refuses marker/label edits. Viewing markers is unaffected.
@@ -3032,6 +3032,7 @@ class Handler(BaseHTTPRequestHandler):
         chk = subsmod.check(py, fresh=fresh)
         opts = subsmod.options(cfg, chk)
         return self._json({"python": py or "", "configured": cfg.get("whisper_python") or "",
+                           "listener": opts["listener"], "listeners": list(subsmod.LISTENERS),
                            "engine": opts["engine"], "model": opts["model"],
                            "translator": opts["translator"], "llm": opts["llm"], "llm_url": opts["llm_url"],
                            "engines": list(subsmod.ENGINES), "models": list(subsmod.MODELS),
@@ -3050,6 +3051,8 @@ class Handler(BaseHTTPRequestHandler):
             cfg["whisper_python"] = pth
         if body.get("engine") in subsmod.ENGINES:
             cfg["whisper_engine"] = body["engine"]
+        if body.get("listener") in subsmod.LISTENERS:
+            cfg["listener"] = body["listener"]
         if body.get("model") in subsmod.MODELS:
             cfg["whisper_model"] = body["model"]
         if body.get("translator") in subsmod.TRANSLATORS:

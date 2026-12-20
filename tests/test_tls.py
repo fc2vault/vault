@@ -43,7 +43,7 @@ class TlsServerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tls_dir = tempfile.mkdtemp(prefix="vaulttest-tls-")
-        subprocess.run([OPENSSL, "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
+        subprocess.run([OPENSSL, "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-pkeyopt", "ec_param_enc:named_curve",
                         "-nodes", "-days", "2", "-subj", "/CN=localhost",
                         "-addext", "subjectAltName=IP:127.0.0.1",
                         "-keyout", os.path.join(cls.tls_dir, "vault.key"),

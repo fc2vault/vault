@@ -21,10 +21,13 @@ SUFFIX = ".en.srt"
 JA_SUFFIX = ".ja.srt"          # the Japanese transcript, kept in two-step (LLM) mode
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKER = os.path.join(HERE, "tools", "transcribe.py")
-MODELS = ("large-v3", "medium", "small")      # large-v3-turbo can't translate
+# large-v3-full: the uncompressed build for Macs with 16 GB and up. large-v3-turbo can't translate
+MODELS = ("large-v3-full", "large-v3", "large-v3-turbo", "medium", "small")
+LISTENERS = ("both", "apple", "whisper")      # who writes down the Japanese (both = best)
 TRANSLATORS = ("llm", "whisper")
-# small instruction-tuned models that run on an 8 GB Apple Silicon Mac after Whisper is unloaded
-LLM_MODELS = ("mlx-community/Qwen3-4B-Instruct-2507-4bit", "mlx-community/Qwen2.5-7B-Instruct-4bit")
+# they run after Whisper is unloaded: the first fits an 8 GB Apple Silicon Mac, then 16 GB, then 24 GB
+LLM_MODELS = ("mlx-community/Qwen3-4B-Instruct-2507-4bit", "mlx-community/gemma-4-12B-it-4bit",
+              "mlx-community/gemma-4-26b-a4b-it-4bit")
 DEFAULT_LLM = LLM_MODELS[0]
 ENGINES = ("auto", "mlx", "faster", "openai")
 
@@ -109,7 +112,14 @@ def options(cfg, chk=None):
     tr = cfg.get("whisper_translator") or ("llm" if has_llm else "whisper")
     if tr == "llm" and not has_llm:
         tr = "whisper"
-    return {"engine": cfg.get("whisper_engine") or "auto", "model": cfg.get("whisper_model") or "large-v3",
+    # Apple's recogniser only writes Japanese, and only runs on macOS 26+: anywhere else a saved
+    # "apple" (a config copied from another computer) falls back to Whisper
+    want = cfg.get("listener")
+    apple = want in ("both", "apple") and tr == "llm" and bool((chk or {}).get("apple"))
+    model = cfg.get("whisper_model") or "large-v3"
+    if model == "large-v3-turbo" and tr != "llm":      # turbo writes Japanese but can't translate
+        model = "large-v3"
+    return {"listener": want if apple else "whisper", "engine": cfg.get("whisper_engine") or "auto", "model": model,
             "translator": tr, "llm": cfg.get("llm_model") or DEFAULT_LLM, "llm_url": url}
 
 
@@ -171,7 +181,8 @@ def _run(py, opts, on_done):
 
 def _one(py, opts, job):
     out = subs_path(job["path"])
-    cmd = [py, "-u", WORKER, job["path"], out, "--engine", opts["engine"], "--model", opts["model"],
+    engine = opts["listener"] if opts.get("listener") in ("both", "apple") else opts["engine"]
+    cmd = [py, "-u", WORKER, job["path"], out, "--engine", engine, "--model", opts["model"],
            "--translator", opts["translator"]]
     if opts["translator"] == "llm":
         cmd += ["--llm", opts["llm"], "--ja-out", os.path.splitext(job["path"])[0] + JA_SUFFIX]
@@ -203,12 +214,14 @@ def _one(py, opts, job):
             if "progress" in m:
                 PROGRESS["progress"] = float(m["progress"])
                 el = m.get("elapsed")
-                ph = {"listening": "Listening (Japanese) · ", "speakers": "Who's talking · ",
+                ph = {"reading": "Reading the sound · ", "installing": "Downloading Apple's speech model · ",
+                      "listening": "Listening (Japanese) · ", "speakers": "Who's talking · ",
                       "translating": "Translating · "}.get(m.get("phase") or "", "")
                 PROGRESS["line"] = (ph + "%d%%" % round(100 * m["progress"])
                                     + (" · %s elapsed" % _fmt(el) if el else ""))
             if m.get("engine"):
-                PROGRESS["engine"] = "%s · %s" % (m["engine"], m.get("model", "")) + (
+                eng = {"both": "Apple + Whisper", "apple": "Apple"}.get(m["engine"], m["engine"])
+                PROGRESS["engine"] = "%s · %s" % (eng, m.get("model", "")) + (
                     " → %s" % m["translator"] if m.get("translator") and m["translator"] != "whisper" else "")
                 PROGRESS["line"] = "Loading %s…" % PROGRESS["engine"]
             if m.get("error"):

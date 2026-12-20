@@ -1260,10 +1260,10 @@ function renderTrPick(w){
   const row=i=>`<label class="orgrow trrow"><input type="checkbox" class="trchk" data-code="${esc(i.uid||i.code)}" ${TR_SEL.has(i.uid||i.code)?'checked':''}>`
     +`<span class="ot file">${esc(i.code)}</span><span class="of">${esc(i.actress||i.title_en||'')}${(i.nparts||1)>1?` <span style="color:var(--dim2)">· ${i.nparts} parts</span>`:''}</span>`
     +(trHas(i)?'<span class="trhas">✓ subtitles</span>':'')+`<span class="trdur">${i.dur?fmtTC(i.dur):''}</span></label>`;
-  const eng=ok?`${esc((w.check.engines||[]).join(', '))} · model <b>${esc(w.model)}</b>`:'';
+  const eng=ok?`${({both:'Apple + Whisper',apple:'Apple'})[w.listener]||'Whisper'} (${esc((w.check.engines||[]).join(', '))} · model <b>${esc(w.model)}</b>)`:'';
   b.innerHTML=`
     <div class="orghd">Transcribe — Japanese → English subtitles</div>
-    <div class="orgsub">${ok?`Whisper (${eng}) listens to the Japanese audio, a small local model translates it, and English subtitles land next to each video as <code>&lt;name&gt;.en.srt</code> — the player shows them with the <b>CC</b> button (or <b>v</b>), and Plex / VLC / Infuse pick them up too. Runs in the background, one part at a time.`
+    <div class="orgsub">${ok?`${eng} listens to the Japanese audio, a local model translates it, and English subtitles land next to each video as <code>&lt;name&gt;.en.srt</code> — the player shows them with the <b>CC</b> button (or <b>v</b>), and Plex / VLC / Infuse pick them up too. Runs in the background, one part at a time.`
       :`<span style="color:var(--warn)">${esc((w.check&&w.check.error)||'Not set up')}</span> — set it up in <a href="#" id="trSet">Settings → Subtitles</a>.`}</div>
     <div class="seg" id="trSeg" style="margin:10px 0 4px;width:max-content;flex:none">
       <button data-scope="without" class="${TR_SCOPE==='without'?'on':''}">Without subtitles (${without.length})</button>
@@ -1780,8 +1780,20 @@ function renderSetSubs(pane){
   const show=w=>{
     const c=w.check||{},ok=!c.error,st=w.setup||{};
     const opt=(arr,cur,lab)=>arr.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(lab?lab(v):v)}</option>`).join("");
+    const appleOk=!!c.apple&&w.translator==='llm';
     const engLab=v=>({auto:"Auto — the fastest one installed",mlx:"mlx-whisper (Apple Silicon, GPU)",faster:"faster-whisper (CPU / NVIDIA)",openai:"openai-whisper (PyTorch)"}[v]||v);
-    const modLab=v=>({"large-v3":"large-v3 — most accurate (~1.6 GB on a Mac, ~3 GB elsewhere)","medium":"medium — faster, rougher (~1.5 GB)","small":"small — quick drafts (~0.5 GB)"}[v]||v);
+    const isFull=w.model==="large-v3-full",large=isFull?"large-v3-full":"large-v3";
+    const noApple=appleOk?'':c.apple?'Needs the "Transcript + LLM" translation below.':'Needs macOS 26 or later on a Mac with Apple Silicon.';
+    // one list for the user; behind it are two settings: who listens, and which Whisper model
+    const recs=[
+      {id:"both",name:"Apple + Whisper large",note:"Best. The recognition built into macOS and Whisper both listen, and the translator compares the two.",off:noApple,set:{listener:"both",model:large}},
+      {id:"apple",name:"Apple",note:"Fastest on a Mac. Whisper only fills in where Apple wrote nothing; weaker on whispering.",off:noApple,set:{listener:"apple",model:large}},
+      {id:"large",name:"Whisper large",note:"The most accurate on its own, on every computer.",set:{listener:"whisper",model:large}},
+      {id:"large-v3-turbo",name:"Whisper turbo",note:"A little faster than large, but misses more lines (~1.6 GB).",off:w.translator==='llm'?'':'Needs the "Transcript + LLM" translation below: turbo can\'t translate.',set:{listener:"whisper",model:"large-v3-turbo"}},
+      {id:"medium",name:"Whisper medium",note:"Rougher, for computers with little memory (~1.5 GB).",set:{listener:"whisper",model:"medium"}},
+      {id:"small",name:"Whisper small",note:"Quick drafts (~0.5 GB).",set:{listener:"whisper",model:"small"}}];
+    const recCur=w.listener!=="whisper"?w.listener:/^large-v3(-full)?$/.test(w.model)?"large":w.model;
+    const usesLarge=["both","apple","large"].includes(recCur);
     pane.innerHTML=`
       <div class="setsec">English subtitles from the Japanese audio</div>
       <div class="setnote"><b>💬 Transcribe</b> (Tools menu, or the movie panel) runs <b>Whisper</b> over a movie's audio and writes English subtitles next to the video as <code>&lt;name&gt;.en.srt</code>. The player's <b>CC</b> button (or <b>v</b>) shows them, <b>Y / C</b> jump between lines; Plex, VLC, Infuse and mpv find the file on their own. Everything runs offline, on this computer: a speech detector finds the talking, Whisper writes it down in Japanese, a small local model translates it, and lines that are only moans are left out.</div>
@@ -1792,17 +1804,24 @@ function renderSetSubs(pane){
       <div class="setnote">Vault keeps Whisper in its own Python environment (<code>${esc(w.env_dir)}</code>), so it never touches your system Python. <b>Set up</b> creates it and installs <b>${esc(w.setup_package)}</b>, the engine that runs fastest on this computer (needs Python 3.10+ and about 1 GB; the model itself downloads on the first transcription). Or point Vault at a Python where a Whisper engine is already installed.</div>
       <div style="display:flex;gap:8px;align-items:center"><button class="setbtn" id="wSetup"${st.running?' disabled':''}>${ok?'Re-install':'Set up'} ${esc(w.setup_package)}</button><span class="setnote" id="wSetupLine" style="margin:0">${esc(st.line||'')}</span></div>
       <div style="display:flex;gap:8px;margin-top:8px"><input class="setin" id="wPy" style="flex:1" value="${esc(w.configured||'')}" placeholder="Python with Whisper (empty = the one Vault set up)"><button class="setbtn" id="wPySave">Save</button></div>
-      <div class="setsec">Engine &amp; model</div>
-      <div class="setnote">The same Whisper model in different engines. <b>Auto</b> picks mlx-whisper on Apple Silicon, else faster-whisper (which uses an NVIDIA GPU when there is one). <b>large-v3</b> hears the Japanese best; the "turbo" model is left out on purpose — it can't translate and, writing Japanese only, it mishears more.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <select id="wEng">${opt(w.engines||[],w.engine,engLab)}</select>
-        <select id="wMod">${opt(w.models||[],w.model,modLab)}</select>
-        <button class="setbtn" id="wSave">Save</button>
+      <div class="setsec">Speech recognition</div>
+      <div class="setnote">Who writes down the Japanese. All of it runs on this computer; a model downloads the first time it is used.</div>
+      <div id="wRec" role="radiogroup" aria-label="Speech recognition" style="display:grid;gap:6px;margin-bottom:8px">
+        ${recs.map(r=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid ${r.id===recCur?'var(--accent)':'var(--line)'};border-radius:10px;cursor:${r.off?'default':'pointer'};opacity:${r.off?'.5':'1'}">
+          <input type="radio" name="wRec" value="${r.id}"${r.id===recCur?' checked':''}${r.off?' disabled':''} style="margin-top:3px">
+          <span><b>${r.name}</b><br><span class="setnote" style="margin:0">${r.note}${r.off?` <span style="color:var(--warn)">${r.off}</span>`:''}</span></span></label>`).join("")}
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${usesLarge?`<select id="wMod" aria-label="Size of Whisper large">
+          <option value="large-v3"${isFull?'':' selected'}>Whisper large: compressed (~1.6 GB on a Mac)</option>
+          <option value="large-v3-full"${isFull?' selected':''}>Whisper large: full (~3 GB, for 16 GB and up)</option></select>`:''}
+        <select id="wEng" aria-label="Whisper engine">${opt(w.engines||[],w.engine,engLab)}</select>
+      </div>
+      <div class="setnote" style="margin-top:6px">The engine is the program that runs Whisper. <b>Auto</b> picks mlx-whisper on Apple Silicon, else faster-whisper (which uses an NVIDIA GPU when there is one).</div>
       <div class="setsec">Translation</div>
-      <div class="setnote"><b>Whisper + LLM</b> (recommended): Whisper writes down the Japanese — which it does very accurately — and a small local language model translates it, a batch of lines at a time with the conversation around them. That fixes most of Whisper's own mistakes (who is talking about whom, words that sound alike) and reads more naturally; it adds a few minutes per movie and also keeps the Japanese as <code>&lt;name&gt;.ja.srt</code>. <b>Whisper only</b> translates in one pass: faster, rougher. ${(c.llm||[]).length||w.llm_url?'':'<span style="color:var(--warn)">No LLM runtime installed yet — Set up adds mlx-lm on Apple Silicon; elsewhere, point Vault at an Ollama / LM Studio server below.</span>'}</div>
+      <div class="setnote"><b>Transcript + LLM</b> (recommended): the Japanese is written down first, then a local language model translates it, a batch of lines at a time with the conversation around them. That fixes most of Whisper's own mistakes (who is talking about whom, words that sound alike) and reads more naturally; it adds a few minutes per movie and also keeps the Japanese as <code>&lt;name&gt;.ja.srt</code>. <b>Whisper only</b> translates in one pass: faster, rougher. ${(c.llm||[]).length||w.llm_url?'':'<span style="color:var(--warn)">No LLM runtime installed yet — Set up adds mlx-lm on Apple Silicon; elsewhere, point Vault at an Ollama / LM Studio server below.</span>'}</div>
       <div class="seg" id="wTr" style="width:max-content;flex:none;margin-bottom:8px">
-        <button data-tr="llm" class="${w.translator==='llm'?'on':''}">Whisper + LLM</button>
+        <button data-tr="llm" class="${w.translator==='llm'?'on':''}">Transcript + LLM</button>
         <button data-tr="whisper" class="${w.translator==='whisper'?'on':''}">Whisper only</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1810,11 +1829,13 @@ function renderSetSubs(pane){
         <datalist id="wLlmList">${(w.llm_models||[]).map(m=>`<option value="${esc(m)}">`).join("")}</datalist>
         <button class="setbtn" id="wLlmSave">Save</button>
       </div>
-      <div class="setnote" style="margin-top:6px">Apple Silicon: an <code>mlx-community/…</code> model, downloaded on first use (Qwen3-4B ≈ 2.3 GB fits an 8 GB Mac; Qwen2.5-7B ≈ 4.3 GB translates a little better on 16 GB+). Windows / Linux: run <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> or LM Studio, put its address here and its model name above (e.g. <code>qwen3:4b</code>).</div>
+      <div class="setnote" style="margin-top:6px">Apple Silicon: an <code>mlx-community/…</code> model, downloaded on first use (Qwen3-4B ≈ 2.3 GB fits an 8 GB Mac; Gemma 4 12B uses ≈ 8 GB, for 16 GB and up; Gemma 4 26B uses ≈ 15 GB, translates best, for 24 GB and up). Windows / Linux: run <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> or LM Studio, put its address here and its model name above (e.g. <code>qwen3:4b</code>).</div>
       <div style="display:flex;gap:8px;margin-top:6px"><input class="setin" id="wUrl" style="flex:1" value="${esc(w.llm_url||'')}" placeholder="LLM server (optional), e.g. http://localhost:11434"><button class="setbtn" id="wUrlSave">Save</button></div>`;
     const save=body=>post2("/api/whisper/save",body,j=>{if(j.error){toast(j.error);return;}toast("Saved");show(j);});
     $("#wPySave").onclick=()=>save({python:$("#wPy").value});
-    $("#wSave").onclick=()=>save({engine:$("#wEng").value,model:$("#wMod").value});
+    $("#wEng").onchange=()=>save({engine:$("#wEng").value});
+    if($("#wMod"))$("#wMod").onchange=()=>save({model:$("#wMod").value});
+    $("#wRec").querySelectorAll("input").forEach(r=>r.onchange=()=>save(recs.find(x=>x.id===r.value).set));
     $("#wTr").querySelectorAll("button").forEach(bt=>bt.onclick=()=>save({translator:bt.dataset.tr}));
     $("#wLlmSave").onclick=()=>save({llm:$("#wLlm").value});
     $("#wUrlSave").onclick=()=>save({llm_url:$("#wUrl").value});

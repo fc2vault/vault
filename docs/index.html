@@ -159,6 +159,14 @@ nav ul a:hover{color:var(--txt)}
 .expect .eg{display:grid;gap:4px;font-size:14.5px;color:var(--dim);border-left:2px solid var(--line);padding-left:12px}
 .expect .eg span:first-child{font-family:var(--mono);font-size:13px}
 
+/* keyboard shortcuts */
+.keys{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 clamp(24px,4vw,56px)}
+.keys div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.keys dt{white-space:nowrap;color:var(--dim)}
+.keys dd{margin:0;text-align:right;font-size:15.5px}
+.keys kbd{display:inline-block;min-width:28px;text-align:center;padding:3px 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--panel);color:var(--txt);font-size:13px}
+@media (max-width:400px){.keys{grid-template-columns:1fr}}
+
 /* support */
 .support{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,56px);align-items:stretch}
 @media (max-width:860px){.support{grid-template-columns:1fr}}
@@ -227,6 +235,7 @@ footer small{flex-basis:100%;font-size:13px;max-width:80ch}
       <li><a href="#features">Features</a></li>
       <li><a href="#model">Scene model</a></li>
       <li><a href="#previews">Previews</a></li>
+      <li><a href="#shortcuts">Shortcuts</a></li>
       <li><a href="#subtitles">Subtitles</a></li>
       <li><a href="#free">Support</a></li>
       <li><a href="#install">Install</a></li>
@@ -238,7 +247,7 @@ footer small{flex-basis:100%;font-size:13px;max-width:80ch}
 <header class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Free &amp; self‑hosted · v1.13.3 · macOS · Windows · Linux</p>
+      <p class="eyebrow">Free &amp; self‑hosted · v1.14.0 · macOS · Windows · Linux</p>
       <h1>Your library,<br>finally <span>browsable.</span></h1>
       <p class="lede">Vault turns a folder of FC2 / JAV movies into a fast, private web app: a poster wall, a streaming player with scene markers on the seek bar and English subtitles made on your own computer, and an actress catalog. <strong>One download for Mac or Windows. No cloud, no accounts, no telemetry. Free, the whole thing.</strong></p>
       <div class="cta">
@@ -435,6 +444,33 @@ footer small{flex-basis:100%;font-size:13px;max-width:80ch}
   </div>
 </section>
 
+<section id="shortcuts">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Keyboard shortcuts</p>
+      <h2>One hand on the keys.</h2>
+      <p class="lede">The keys you need most sit under the left hand, so the right one can stay on the mouse.</p>
+    </div>
+    <dl class="keys">
+      <div><dt><kbd>space</kbd> / <kbd>S</kbd></dt><dd>Play, pause</dd></div>
+      <div><dt><kbd>Q</kbd> / <kbd>E</kbd></dt><dd>Back, forward 10 s</dd></div>
+      <div><dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Previous, next scene</dd></div>
+      <div><dt><kbd>A</kbd> / <kbd>D</kbd></dt><dd>Previous, next marker start or end</dd></div>
+      <div><dt><kbd>Y</kbd> / <kbd>C</kbd></dt><dd>Previous, next subtitle line</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>Subtitles on, off</dd></div>
+      <div><dt><kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd></dt><dd>Back, forward 60 s</dd></div>
+      <div><dt><kbd>↑</kbd> / <kbd>↓</kbd></dt><dd>Volume</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Mute</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Fullscreen</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd>Theater mode</dd></div>
+      <div><dt><kbd>0</kbd> – <kbd>9</kbd></dt><dd>Jump to 0 – 90 %</dd></div>
+      <div><dt><kbd>&lt;</kbd> / <kbd>&gt;</kbd></dt><dd>Slower, faster</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Search the library</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close the topmost window</dd></div>
+    </dl>
+  </div>
+</section>
+
 <section id="subtitles">
   <div class="wrap">
     <div class="sec-head">
@@ -445,7 +481,7 @@ footer small{flex-basis:100%;font-size:13px;max-width:80ch}
     <div class="subs-grid">
       <ol class="pipe">
         <li><div><h3>Find the talking</h3><p>A speech detector marks where people speak, on the voice band evened out in level, so quiet talk under moaning still counts.</p></div></li>
-        <li><div><h3>Listen</h3><p>Whisper (large‑v3) hears only those stretches and writes Japanese, with the times mapped back onto the movie so each line appears when it's said. Long pauses get a second, careful listen for words said while moaning.</p></div></li>
+        <li><div><h3>Listen</h3><p>Whisper (large‑v3) hears only those stretches and writes Japanese, with the times mapped back onto the movie so each line appears when it's said. Long pauses get a second, careful listen for words said while moaning. On macOS 26 and later, Apple's built‑in recognition can listen too, and the translator compares both versions.</p></div></li>
         <li><div><h3>Who's talking</h3><p>Each line's voice pitch says whether he or she is speaking, so the translator keeps "you" and "I" the right way round. Lines it can't tell stay unmarked.</p></div></li>
         <li><div><h3>Translate</h3><p>A small local language model translates 15 lines at a time with the conversation around them and a glossary of the usual vocabulary, so explicit lines stay explicit and a "polite" question doesn't come out as small talk.</p></div></li>
         <li><div><h3>Clean up</h3><p>Lines Whisper invents in silence ("thanks for watching"), loops, and lines that are only moans, sighs or laughter are dropped. Short answers and questions stay.</p></div></li>
@@ -454,6 +490,7 @@ footer small{flex-basis:100%;font-size:13px;max-width:80ch}
         <h3>What to expect</h3>
         <dl>
           <div><dt>Quality</dt><dd>Good enough to follow the conversation. Roughly <b>one line in five</b> is off, mostly a misheard word or who is talking to whom mixed up. Each release improves the glossary.</dd></div>
+          <div><dt>Your choice</dt><dd><b>Apple + Whisper large</b> (best) or <b>Apple</b> alone (fastest) on macOS 26 and later with Apple Silicon; <b>Whisper large</b>, <b>turbo</b>, <b>medium</b> or <b>small</b> on every computer.</dd></div>
           <div><dt>Speed</dt><dd>About <b>15–30 minutes per hour</b> of video on an 8 GB M1 Mac, less on a faster machine. Memory stays capped, so the computer stays usable.</dd></div>
           <div><dt>Files</dt><dd><code>.en.srt</code> and <code>.ja.srt</code> next to the movie, the names Plex, VLC, Infuse and mpv pick up on their own.</dd></div>
           <div><dt>In the player</dt><dd><b>CC</b> or <kbd>V</kbd> shows them, <kbd>Y</kbd> / <kbd>C</kbd> jump to the previous / next line, and the sidebar's <b>Has subtitles</b> filter finds the movies that have them.</dd></div>

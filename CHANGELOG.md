@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.14.0 — Two pairs of ears
+
+- **Subtitles: choose the speech recognition** (Settings → Subtitles), one list from best to quickest:
+  - **Apple + Whisper large** (best): on macOS 26 and later with Apple Silicon, the recognition built
+    into macOS and Whisper both write down the Japanese, and the translator sees both versions of
+    every line.
+  - **Apple**: the fastest on a Mac; Whisper only fills in where Apple wrote nothing.
+  - **Whisper large, turbo, medium or small**: on every computer. Turbo is new: a little faster than
+    large, but it misses more lines, and it needs the two-step translation.
+- **Subtitles: bigger models for Macs with room**: the uncompressed Whisper large-v3 (16 GB and up)
+  and Gemma 4 12B / 26B as translators (16 / 24 GB and up).
+- **Subtitles: a word library** puts notes beside the lines they belong to, and a line with a known
+  mistake is asked again.
+- **Subtitles: the translator's own remarks** ("Please provide the Japanese text…", "[Note: …]") no
+  longer end up in the file, and countdowns are copied as they are.
+- **Subtitles from a network drive**: the movie is read once instead of several times.
+- Existing subtitles stay as they are; transcribe a movie again to get the better version.
+- **User guide: all keyboard shortcuts** in one table.
+
 ## 1.13.3 — Cleaner subtitles
 
 - **Fixed: "⬆ Update available" was always in the Tools menu**, even on the newest version, while

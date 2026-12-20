@@ -52,7 +52,7 @@ Runs entirely on your machine. No cloud, no accounts, no telemetry — a single 
 - In‑browser streaming with HTTP range requests + `sendfile` (fast seeks over SMB)
 - Multi‑part playback with auto‑advance
 - **Scrub previews:** hover the seek bar for a frame from that moment; drag it and the frame fills the video, which jumps once when you let go — smooth even over a NAS. Made the first time a movie is opened (rough in seconds, complete in about a minute per hour of video) or ahead of time by the nightly run, and kept in Vault's cache
-- Keyboard shortcuts made for one hand on the keyboard and one on the mouse: `space`/`s` play, `q`/`e` seek 10 s, `a`/`d` hop between scene markers, `y`/`c` subtitle lines, `←`/`→` previous / next scene, `v` subtitles, `↑↓` volume, `m`, `f`, `t` theater, `0–9`, `< >` speed (all of them in the [user guide](docs/USER_GUIDE.md#4-playing-a-movie))
+- Keyboard shortcuts made for one hand on the keyboard and one on the mouse: `space`/`s` play, `q`/`e` seek 10 s, `a`/`d` hop between scene markers, `y`/`c` subtitle lines, `←`/`→` previous / next scene, `v` subtitles, `↑↓` volume, `m`, `f`, `t` theater, `0–9`, `< >` speed (all of them in the [user guide](docs/USER_GUIDE.md#keyboard-shortcuts))
 - HEVC handled natively where the browser supports it, with a clear fallback panel where it doesn’t
 
 **Scene markers**
@@ -62,7 +62,7 @@ Runs entirely on your machine. No cloud, no accounts, no telemetry — a single 
 - The player shows **one marker per change of action** (the model's repeats and brief blips are left out), and jumping to a *creampie* starts 15 s early so you see it happen
 
 **Subtitles**
-- **English subtitles from the Japanese audio**, made offline on your computer: Whisper writes the Japanese, a small local model translates it with the conversation as context. Saved as `.en.srt` (and `.ja.srt`) next to the video, so Plex, VLC, Infuse and mpv use them too — see [Subtitles](#subtitles-whisper)
+- **English subtitles from the Japanese audio**, made offline on your computer: Whisper writes the Japanese (on macOS 26 and later together with Apple's own recognition, if you like), a local model translates it with the conversation as context. Saved as `.en.srt` (and `.ja.srt`) next to the video, so Plex, VLC, Infuse and mpv use them too — see [Subtitles](#subtitles-whisper)
 
 **Import, rename, folder**
 - **Scan library** finds new and removed movies on disk; a cached index makes later starts instant
@@ -383,10 +383,12 @@ have them. Jobs run one part at a time in the background; the Tools menu shows t
 1. **Find the talking.** A speech detector (Silero VAD) marks where people speak, on the voice band
    evened out in level so quiet talk under moaning counts too. It restarts every 30 s — over long
    stretches of moaning it otherwise stops hearing speech at all.
-2. **Listen (Whisper).** Whisper hears only those stretches, glued together, and writes Japanese;
+2. **Listen.** Whisper hears only those stretches, glued together, and writes Japanese;
    the times are mapped back onto the movie, so lines appear when they are spoken. Pauses of 6 s
    or more where the detector wasn't sure get a second, careful listen in 6 s pieces (words said
    while moaning, which the detector misses), keeping only lines Whisper is confident about.
+   On macOS 26 and later with Apple Silicon, the recognition built into macOS can listen as well;
+   the translator then sees both versions of every line.
 3. **Who's talking.** Each line's voice pitch is measured (men about 85–155 Hz, women 165–350 Hz,
    the boundary found per movie) and the line is marked as the man's or the woman's; unclear lines
    (both talking, whispers) stay unmarked. Japanese leaves out who does what, and this stops the
@@ -394,7 +396,7 @@ have them. Jobs run one part at a time in the background; the Tools menu shows t
 4. **Translate.** Whisper is unloaded and a small local LLM translates the Japanese 15 lines at a
    time, with the conversation around them, the speaker marks and a glossary of the usual
    vocabulary, so explicit lines stay explicit. Apple Silicon: mlx-lm with `mlx-community/Qwen3-4B-Instruct-2507-4bit`
-   (2.3 GB). Windows / Linux: run Ollama or LM Studio and enter its address and model in
+   (2.3 GB), or Gemma 4 12B / 26B on Macs with 16 / 24 GB. Windows / Linux: run Ollama or LM Studio and enter its address and model in
    Settings → Subtitles. *Whisper only* (Settings) skips the LLM: faster, rougher English.
 5. **Clean up.** Invented lines ("thank you for watching", loops), lines that are only moans,
    sighs or laughter, and anything not confidently speech are dropped; short answers (はい, いや,
@@ -417,9 +419,21 @@ Python 3.10+ on the computer:
 | `openai-whisper` | anywhere PyTorch runs | the reference build |
 
 Or install one yourself and put that Python in the same Settings tab. `auto` uses the first of
-mlx → faster → openai that imports. Model: **large-v3** (best, ~1.6 GB as the 8-bit build on a Mac,
-downloads on first use), medium or small. It decodes the audio with ffmpeg (bundled in the
+mlx → faster → openai that imports. It decodes the audio with ffmpeg (bundled in the
 installers; from source it must be on the PATH).
+
+**Settings → Subtitles → Speech recognition** picks who writes down the Japanese:
+
+| Choice | Where | Notes |
+|---|---|---|
+| **Apple + Whisper large** | macOS 26+, Apple Silicon | best: both listen, the translator compares |
+| **Apple** | macOS 26+, Apple Silicon | fastest; Whisper only fills in where Apple wrote nothing, weaker on whispering |
+| **Whisper large** | everywhere | the most accurate on its own (the default): compressed ~1.6 GB on a Mac, or full ~3 GB for 16 GB of memory and up |
+| **Whisper turbo** | everywhere | a little faster than large, misses more lines (~1.6 GB) |
+| **Whisper medium / small** | everywhere | rougher, for little memory (~1.5 GB) or quick drafts (~0.5 GB) |
+
+Apple and turbo only write Japanese, so they need the *Transcript + LLM* translation. Models
+download on first use.
 
 The worker, `tools/transcribe.py`, also runs on its own:
 `python tools/transcribe.py movie.mp4 movie.en.srt --translator llm --ja-out movie.ja.srt`.
