@@ -597,8 +597,10 @@ def take_sound(video, folder, dur):
     wav = os.path.join(folder, "sound.wav")
     if shutil.disk_usage(folder).free < dur * SR * 2 + (1 << 30):
         return None
+    # aresample=async: a movie whose sound has a hole in its timestamps (one jumps 5 minutes ahead)
+    # gets silence there. Without it the hole closes up and every line after it comes too early.
     r = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", video, "-vn", "-ac", "1", "-ar", str(SR),
-                        "-c:a", "pcm_s16le", wav], capture_output=True)
+                        "-af", "aresample=async=1:first_pts=0", "-c:a", "pcm_s16le", wav], capture_output=True)
     return wav if r.returncode == 0 and os.path.getsize(wav) > SR else None
 
 
@@ -1092,6 +1094,8 @@ def tidy_en(text):
     """Whole batches sometimes come back in lower case ("i don't know"): a capital to start the
     line, and "I" on its own."""
     text = _I_WORD.sub("I", _GUESS.sub(r"\1", text))
+    text = re.sub(r"^\s*:\s+", "", text)                      # a speaker tag the model half dropped
+    text = re.sub(r"\bcummed\b", "came", text)
     m = re.search(r"[A-Za-z]", text)
     word = re.match(r"[A-Za-z]+", text[m.start():]).group() if m else ""
     if m and text[:m.start()].strip(" \"'(¿¡…-") == "" and word.islower():   # not "iPhone"

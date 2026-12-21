@@ -2862,6 +2862,16 @@ function partsHTML(it){        // part rows nested under the current row in the 
      <div class="rt"><div class="rc">Part ${i+1}${i===0?' <span class="mainlbl">main</span>':''}</div>
        <div class="rd"><span>${fmtSize(pp.size)}</span></div></div></div>`).join("")+`</div>`;
 }
+// put the playing release (with its parts under it) in the middle of the left list, so the
+// titles before and after it are both in view; if the group is taller than the list, show its top
+function centerRelated(p){
+  const box=p.querySelector(".p-related"),cur=box&&box.querySelector(".rel.cur");
+  if(!cur||!box.clientHeight)return;
+  const nx=cur.nextElementSibling,last=(nx&&nx.classList.contains("parts"))?nx:cur;
+  const b=box.getBoundingClientRect(),top=cur.getBoundingClientRect().top-b.top+box.scrollTop;
+  const h=last.getBoundingClientRect().bottom-cur.getBoundingClientRect().top;
+  box.scrollTop=h>=box.clientHeight-16?top-8:top+h/2-box.clientHeight/2;
+}
 function relColHTML(it){
   const rel=relatedTo(it);
   const label=(it.actress_id||it.actress)?"Filmography":(it.producer?"Same studio":"Library");
@@ -2925,8 +2935,7 @@ function buildPlayerTabs(p,it){
     tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
     if(b.dataset.tab==="list"){
       // the panel was display:none when openPlayer scrolled it, so do it now
-      const cur=p.querySelector(".p-related .prt.cur,.p-related .rel.cur");
-      if(cur)cur.scrollIntoView({block:"nearest"});
+      centerRelated(p);
     }else{const s=p.querySelector(".p-side");if(s)s.scrollTop=0;}
   };
 }
@@ -3091,7 +3100,7 @@ function openPlayer(it){
   // related nav + keep the current one in view
   p.querySelectorAll(".p-related .rel:not(.cur)").forEach(r=>r.onclick=()=>{
     const o=itemOf(r);if(o)openPlayer(o);});
-  const curEl=p.querySelector(".p-related .rel.cur");if(curEl)curEl.scrollIntoView({block:"nearest"});
+  centerRelated(p);
   // multi-part playback: click a part to play it; auto-advance when one ends
   const vid=p.querySelector(".p-stage video");
   if(vid&&(it.parts||[]).length>1){

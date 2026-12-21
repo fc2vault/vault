@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.14.1 — Subtitles that know the words
+
+- **Player: the list on the left centres the playing movie.** Its parts sit in the middle of the list,
+  with the movies before and after it in view; a movie with more parts than fit shows from its top.
+- **Subtitles: movies with a hole in their sound.** Some files have a jump in the sound's timestamps
+  (one skipped five and a half minutes). The sound is now padded with silence there; before, every
+  line after the hole came minutes too early and the end was missing.
+- **Subtitles: the word library, checked against 8,000 lines from the Apple + Whisper recognition.**
+  Rules that made right lines wrong are narrowed ("出る = squirt" only in her voice and never for a runny
+  nose or breast milk; "入ってる" not for 力入ってる; "キレイ" not for cleaning; "違う?" stays a question).
+  About 30 new rules for mishearings that come back film after film (電マ heard as テンマ, 乳首 as
+  しくべ, 塩 for 潮, 精神 for 精子, 美尻, 乳輪, 騎乗位/正常位 mixed up, …). More recogniser noise is
+  dropped before translating (Latin, Korean and Chinese scraps, stock phrases), more words tell that
+  a sex scene is going on, and "cummed" becomes "came".
+- Existing subtitles stay as they are; transcribe a movie again to get the better version.
+
 ## 1.14.0 — Two pairs of ears
 
 - **Subtitles: choose the speech recognition** (Settings → Subtitles), one list from best to quickest:

@@ -1,8 +1,12 @@
 """The translator's word library (tools/subs_glossary.py) and how transcribe.py uses it: notes next to
 the lines they belong to, and a second look at a line that shows a known mistake."""
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
+import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import helpers
@@ -119,6 +123,40 @@ class UnquoteTest(unittest.TestCase):
         self.assertEqual(T.unquote('Say "I\'m eating"'), 'Say "I\'m eating"')
         self.assertEqual(T.unquote('"Yes'), "Yes")
         self.assertEqual(T.unquote('"Yes," he said, "now"'), '"Yes," he said, "now"')
+
+
+class ReviewedRulesTest(unittest.TestCase):
+    """Rules that once made right lines wrong, and mishearings that come back."""
+
+    def test_right_lines_are_not_flagged(self):
+        for ja, en, sex, voice in (
+                ("鼻水出る", "My nose is running", True, "F"),
+                ("力入ってる", "You're tensing up", True, ""),
+                ("キレイにして", "Clean it up", True, ""),
+                ("違う?", "Is that wrong?", True, "")):
+            self.assertEqual(G.problems(ja, en, sex, voice), [], ja)
+
+    def test_misheard_words_are_known(self):
+        for ja, en in (("テンマ使っていい?", "Can I use the tenma?"),
+                       ("しくべ気持ちいい", "It feels good"),
+                       ("乳輪", "Milk ring")):
+            self.assertTrue(G.problems(ja, en, True), ja)
+
+    def test_foreign_scraps_are_noise(self):
+        self.assertTrue(G.is_noise("감사합니다"))
+        self.assertFalse(G.is_noise("四つん這いになって"))
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class SoundHoleTest(unittest.TestCase):
+    def test_a_hole_in_the_sound_becomes_silence(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "hole.mkv")
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "sine=duration=4",
+                            "-af", "asetpts=PTS+gte(T\\,2)*6/TB", "-c:a", "aac", src], check=True)
+            wav = T.take_sound(src, d, 10)
+            with wave.open(wav) as w:
+                self.assertAlmostEqual(w.getnframes() / w.getframerate(), 10, delta=0.5)
 
 
 if __name__ == "__main__":
