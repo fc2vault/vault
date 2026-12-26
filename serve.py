@@ -85,6 +85,7 @@ import nightly                # the nightly run (Settings -> Nightly)
 import tlsgen                 # HTTPS certificates (Settings -> HTTPS)
 import scenetag               # placing scene markers (Settings -> Scene model)
 import scrub as scrubmod      # scrub previews: frames along the seek bar
+import repair                 # Settings -> Repair: interlaced picture, sound out of step
 import updater                # Settings -> Updates
 import catalogmerge           # newer shipped catalog -> your copy
 import tagrules               # Settings -> Tags -> Standardize tags
@@ -92,7 +93,7 @@ import vault_service
 # Writable data dir. Dev / portable-folder use keeps everything next to serve.py (HERE).
 # A macOS .app (read-only in /Applications) sets VAULT_DATA to a user folder
 # (~/Library/Application Support/Vault) so cache/config/DB land somewhere writable.
-VAULT_VERSION = "1.14.1"
+VAULT_VERSION = "1.15.0"
 # Training mode (editing scene markers to make training data) is the author's own workflow, not part
 # of the public package: make_release.sh --public sets this to False, which hides the switch and
 # refuses marker/label edits. Viewing markers is unaffected.
@@ -629,6 +630,7 @@ _POST_KEEPS_DATA = frozenset({
     "/api/nightly/save", "/api/nightly/run", "/api/nightly/stop",
     "/api/tls/on", "/api/tls/renew", "/api/tls/off",
     "/api/tagger/setup", "/api/tagger/run", "/api/tagger/stop",
+    "/api/repair/scan", "/api/repair/fix", "/api/repair/stop",
     "/api/update/install", "/api/update/save",
 })
 
@@ -1963,6 +1965,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_tagrules_info())
             if p == "/api/tagger":
                 return self._json(_tagger_info(q.get("fresh", [""])[0] == "1", q.get("count", [""])[0] == "1"))
+            if p == "/api/repair":
+                return self._json(_repair_info(q.get("list", [""])[0] == "1"))
             if p == "/api/tls":
                 return self._json(_tls_info(self.headers.get("Host", "")))
             if p == "/api/whisper":
@@ -2131,6 +2135,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(_update_info())
         if p == "/api/tagger/setup":
             return self._json(dict(_tagger_info(), started=scenetag.setup(WHISPER_ROOT, lambda py: None)))
+        if p in ("/api/repair/scan", "/api/repair/fix"):
+            return self._repair_start(p.rsplit("/", 1)[1], body)
+        if p == "/api/repair/stop":
+            REPAIR.stop()
+            return self._json(_repair_info())
         if p == "/api/tagger/run":
             return self._tagger_run(body)
         if p == "/api/tagger/stop":
@@ -3212,6 +3221,26 @@ class Handler(BaseHTTPRequestHandler):
             release_scan()
             return False, "could not start (%s)" % e
         return True, ""
+
+    def _repair_start(self, what, body):
+        kind = body.get("kind")
+        if kind not in repair.KINDS:
+            return self._json({"error": "unknown check"}, 400)
+        library = _library_files()
+        if not library:
+            return self._json({"error": "The library is empty or not reachable."}, 400)
+        if what == "scan":
+            started = REPAIR.scan(kind, list(library), bool(body.get("again")))
+        else:
+            # only files of this library in which the check found something it can fix
+            paths = [p for p in dict.fromkeys(body.get("paths") or [])
+                     if p in library and (REPAIR.known(p, kind) or {}).get("fix")]
+            if not paths:
+                return self._json({"error": "Nothing to repair."}, 400)
+            started = REPAIR.fix(kind, paths)
+        if not started:
+            return self._json({"error": "A scan or repair is already running."}, 409)
+        return self._json(_repair_info())
 
     def _tagger_run(self, body):
         """Place markers: on the given movies (codes), else on every movie that has none yet."""
@@ -4625,6 +4654,54 @@ class _NightlyHost:
 
     def scrub_stop(self):
         SCRUB.stop_background()
+
+
+def _library_files():
+    """{path: item} for every video file of the library, newest movies first."""
+    out = {}
+    for it in sorted(STATE["items"], key=lambda i: -(i.get("added") or 0)):
+        for pp in _item_parts(it):
+            if pp.get("path"):
+                out[pp["path"]] = it
+    return out
+
+
+def _repaired(path):
+    """A file was replaced by its repaired version: forget what was measured about the old one."""
+    size = os.path.getsize(path)
+    for it in STATE["items"]:
+        for pp in _item_parts(it):
+            if pp.get("path") == path:
+                if "size" in pp:
+                    pp["size"] = size
+                if len(_item_parts(it)) == 1:
+                    it["size"] = size
+                with PROBE_LOCK:
+                    for k in (it.get("uid"), it.get("code")):
+                        PROBE.pop(k, None)
+    STATE["data_json"] = None
+    STATE["data_gzip"] = STATE["data_gzip_of"] = None
+
+
+REPAIR = repair.Repairer(os.path.join(CACHE, "repair.json"), os.path.join(CACHE, "repair"), _to_trash, _repaired,
+                         log=lambda m: sys.stderr.write("[repair] %s\n" % m))
+REPAIR.hold = SCRUB.hold
+
+
+def _repair_info(with_list=False):
+    out = dict(REPAIR.P, errors=list(REPAIR.P["errors"])[-20:])
+    if with_list:
+        library = _library_files()
+        out["files"] = len(library)
+        out["checks"] = REPAIR.findings(library)
+        for c in out["checks"].values():
+            for f in c["found"]:
+                it = library[f["path"]]
+                f.pop("pieces", None)
+                f.update(name=os.path.basename(f["path"]), uid=it.get("uid") or it.get("code"),
+                         bytes=next((pp.get("size") for pp in _item_parts(it)
+                                     if pp.get("path") == f["path"]), None) or 0)
+    return out
 
 
 NIGHTLY = nightly.Runner(_NightlyHost(), os.path.join(CACHE, "nightly.json"))

@@ -54,7 +54,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rename_fc2 import identify, human  # noqa: E402
+from rename_fc2 import VIDEO_EXTS, identify, human  # noqa: E402
 
 # Paths default to the author's layout but are overridable via env (used by the Vault UI's
 # Import feature, which passes the user's configured download + library folders).
@@ -251,6 +251,27 @@ def pick_keepers(entries, tol):
     return keepers, dups, skips
 
 
+def with_loose_files(entries, root):
+    """For the preview: loose movies as the folders the rename step will put them in.
+    That step only pretends in a dry run, so without this they were missing from the list."""
+    out = {e[1]: e for e in entries}
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        stem, ext = os.path.splitext(name)
+        if ext.lower() not in VIDEO_EXTS or not os.path.isfile(path):
+            continue
+        code = identify(stem)
+        if code is None:
+            continue
+        size = out[code][2] if code in out else 0
+        try:
+            size = None if size is None else size + os.path.getsize(path)
+        except OSError:
+            size = None
+        out[code] = (code, code, size)
+    return list(out.values())
+
+
 def migrate(apply, tol, limit, confirm_lib, keep_dupes=False):
     print(f"STEP 2  MIGRATE  {COMPLETED_SPARE}  ->  {FC2_PPV}")
     print(f"Mode : {'APPLY' if apply else 'DRY RUN'}   (bigger wins; "
@@ -283,6 +304,8 @@ def migrate(apply, tol, limit, confirm_lib, keep_dupes=False):
             skipped.append(entry)
             continue
         entries.append((code, entry, folder_size(src)))
+    if not apply:
+        entries = with_loose_files(entries, COMPLETED_SPARE)
     keepers, dups, same_code_skips = pick_keepers(entries, tol)
     for entry, why in same_code_skips:
         print(color(f"  !! SKIP {entry}: {why}", YELLOW))

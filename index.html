@@ -1594,7 +1594,7 @@ function refreshSettings(tab){if(tab)SETTAB=tab;
   fetch("/api/settings").then(r=>r.json()).then(j=>{SET=j;renderSettings();reloadData&&reloadData();});}
 function renderSettings(){
   const b=$("#setbox"),close=()=>$("#setmodal").classList.remove("on");
-  const tabs=[["library","Library"],["tags","Tags ("+SET.counts.tags+")"],["actresses","Actresses ("+SET.counts.actresses+")"],["sources","Sources"],["model","Scene model"],["subs","Subtitles"],["nightly","Nightly"],["https","HTTPS"],["updates","Updates"]];
+  const tabs=[["library","Library"],["tags","Tags ("+SET.counts.tags+")"],["actresses","Actresses ("+SET.counts.actresses+")"],["sources","Sources"],["model","Scene model"],["subs","Subtitles"],["nightly","Nightly"],["repair","Repair"],["https","HTTPS"],["updates","Updates"]];
   b.innerHTML=`<div class="orghd">Settings</div>
     <div class="settabs">${tabs.map(([t,l])=>`<div class="settab${SETTAB===t?' on':''}" data-t="${t}">${l}</div>`).join("")}</div>
     <div class="setpane" id="setpane"></div>
@@ -1602,7 +1602,7 @@ function renderSettings(){
   b.querySelectorAll(".settab").forEach(t=>t.onclick=()=>{SETTAB=t.dataset.t;renderSettings();});
   $("#setClose").onclick=close;
   const pane=$("#setpane");
-  ({library:renderSetLibrary,tags:renderSetTags,actresses:renderSetActresses,sources:renderSetSources,model:renderSetModel,subs:renderSetSubs,nightly:renderSetNightly,https:renderSetHttps,updates:renderSetUpdates}[SETTAB]||renderSetLibrary)(pane);
+  ({library:renderSetLibrary,tags:renderSetTags,actresses:renderSetActresses,sources:renderSetSources,model:renderSetModel,subs:renderSetSubs,nightly:renderSetNightly,repair:renderSetRepair,https:renderSetHttps,updates:renderSetUpdates}[SETTAB]||renderSetLibrary)(pane);
 }
 let nightlyTimer=null;
 function renderSetNightly(pane){
@@ -1666,6 +1666,55 @@ function renderSetNightly(pane){
     if(n.running)nightlyTimer=setTimeout(poll,3000);
   };
   fetch("/api/nightly").then(r=>r.json()).then(show).catch(()=>{pane.innerHTML='<div class="setnote">Vault could not be reached.</div>';});
+}
+// Settings → Repair: two checks for faults in the files themselves (repair.py), each with its own list.
+let REP_TIMER=null;
+const REP_KINDS=[["sound","🔊 Sound out of step","Some movies are joined from recordings whose sound was made at different rates (44.1 and 48 kHz), but the file labels it all as one. After the join the sound is missing for minutes, then too slow and too low, and drifts away from the picture. The check reads only each file's index, so the whole library takes minutes. It also lists files that are cut off or damaged.","Repairing makes new sound at the right rates; the picture is copied bit for bit. Subtitles after the join are moved along."],
+  ["picture","▤ Interlaced picture","Stripes like a comb on everything that moves: two moments are mixed into each frame. The check looks at a few short pieces of every movie, a few seconds each. It pauses while you're watching something, and a stopped scan carries on where it was.","Repairing gives each half its own frame, so movement gets smoother too. The picture has to be encoded again, at high quality: about half the movie's length on a fast computer, and the file gets 2 to 4 times bigger."]];
+function renderSetRepair(pane){
+  clearTimeout(REP_TIMER);
+  pane.innerHTML='<div class="setnote">Loading…</div>';
+  const shown=()=>$("#setpane")===pane&&SETTAB==="repair"&&$("#setmodal").classList.contains("on");
+  const status=r=>{
+    const what=r.mode==="fix"?"Repairing":"Checking";
+    return `${what} ${Math.min(r.done+1,r.total||1)} of ${r.total||"…"}${r.now?": "+esc(r.now):""}${r.mode==="fix"&&r.line?" — "+esc(r.line)+(r.pct?` (${r.pct} %)`:""):""}`;};
+  const load=()=>fetch("/api/repair?list=1").then(r=>{if(!r.ok)throw 0;return r.json();}).then(show)
+    .catch(()=>{pane.innerHTML='<div class="setnote">Vault could not be reached. After an update, restart Vault once.</div>';});
+  const show=r=>{
+    if(!shown())return;
+    if(r.error||!r.checks){pane.innerHTML='<div class="setnote">Restart Vault once to use this.</div>';return;}
+    pane.innerHTML='<div class="setnote">Finds movies with a known fault in the file and fixes them. A scan changes nothing. A repair makes a new file, checks it, and only then swaps it in; <b>the original goes to the trash folder</b> (<code>_vault_trash</code> in the library; the system trash if the library is on the internal disk), so it can be put back. Markers, tags and ratings stay.</div>'
+      +REP_KINDS.map(([k,title,about,fix])=>{
+        const c=r.checks[k],mine=r.running&&r.kind===k,can=c.found.filter(f=>f.fix),left=r.files-c.checked;
+        return `<div class="setsec">${title}</div><div class="setnote">${about}</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          ${mine?`<button class="setbtn" data-stop>■ Stop</button>`
+            :`<button class="setbtn" data-scan="${k}"${r.running?" disabled":""}>${c.checked&&left?`Scan the ${left} left`:c.checked?"Scan again":"Scan the library"}</button>`}
+          <span class="setnote" data-line="${k}" style="margin:0">${mine?status(r):r.kind===k&&r.line?esc(r.line):c.checked?`${c.checked} of ${r.files} files checked, ${c.found.length||"none"} with a fault.`:"Not scanned yet."}</span></div>
+        ${r.kind===k&&(r.errors||[]).length?`<div class="setnote" style="color:var(--warn)">${r.errors.slice(-5).map(esc).join("<br>")}</div>`:""}
+        ${c.found.length?`<div class="orglist" style="max-height:220px;margin-top:8px">${c.found.map((f,i)=>`<label class="orgrow"${f.fix?' style="cursor:pointer"':""}><input type="checkbox" data-pick="${k}" data-i="${i}"${f.fix?" checked":" disabled"}${r.running?" disabled":""}><span style="flex:1;min-width:0"><b title="${esc(f.path)}">${esc(f.name)}</b><br><span class="dim">${esc(f.text)}${f.fix?"":" · can't be fixed here"}</span></span><span class="cnt" style="flex:none">${fmtBytes(f.bytes)}</span></label>`).join("")}</div>
+        ${can.length?`<div class="setnote" style="margin-top:8px">${fix}</div><button class="setbtn" data-fix="${k}"${r.running?" disabled":""}>Repair <span>${can.length}</span> selected…</button>`:""}`:""}`;}).join("");
+    const picked=k=>[...pane.querySelectorAll(`[data-pick="${k}"]:checked`)].map(x=>r.checks[k].found[+x.dataset.i]).filter(f=>f.fix);
+    const start=(url,body)=>post2(url,body,j=>{if(j.error)toast(j.error);load();});
+    pane.querySelectorAll("[data-pick]").forEach(x=>x.onchange=()=>{
+      const b=pane.querySelector(`[data-fix="${x.dataset.pick}"]`),n=picked(x.dataset.pick).length;
+      if(b){b.querySelector("span").textContent=n;b.disabled=r.running||!n;}});
+    pane.querySelectorAll("[data-scan]").forEach(x=>x.onclick=()=>{const c=r.checks[x.dataset.scan];
+      start("/api/repair/scan",{kind:x.dataset.scan,again:c.checked>=r.files});});
+    pane.querySelectorAll("[data-fix]").forEach(x=>x.onclick=()=>{const l=picked(x.dataset.fix);
+      if(!l.length)return;
+      if(!confirm(`Repair ${l.length} file${l.length===1?"":"s"}? The originals (${fmtBytes(l.reduce((s,f)=>s+f.bytes,0))}) move to the trash folder and keep taking up space until you empty it.`))return;
+      start("/api/repair/fix",{kind:x.dataset.fix,paths:l.map(f=>f.path)});});
+    pane.querySelectorAll("[data-stop]").forEach(x=>x.onclick=()=>{x.disabled=true;post2("/api/repair/stop",{},()=>setTimeout(load,1500));});
+    const poll=()=>fetch("/api/repair").then(q=>q.json()).then(q=>{
+      if(!shown())return;
+      if(!q.running){load();if(q.mode==="fix"&&typeof reloadData==="function")reloadData();return;}
+      const el=pane.querySelector(`[data-line="${q.kind}"]`);
+      if(el)el.innerHTML=status(q)+(q.mode==="scan"&&q.found?` · ${q.found} with a fault so far`:"");
+      REP_TIMER=setTimeout(poll,2000);}).catch(()=>{REP_TIMER=setTimeout(poll,5000);});
+    if(r.running)REP_TIMER=setTimeout(poll,1500);
+  };
+  load();
 }
 // Settings → Updates: this version, the newest release, one-click install, the daily check switch.
 let UPD_TIMER=null;

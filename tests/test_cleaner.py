@@ -259,5 +259,78 @@ class TrashIsNotLibraryTest(unittest.TestCase):
         self.assertNotIn(self.CODE, migrate.AMBIGUOUS)
 
 
+class SmallClipTest(unittest.TestCase):
+    """A small video goes only when its name lacks the movie's own number."""
+
+    def test_small_parts_stay_and_spam_goes(self):
+        import tempfile
+        script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rename_fc2.py")
+        for code, part in (("FC2-PPV-1234567", "fc2ppv 1234567_2.mp4"),
+                           ("FC2-OMU-123456", "[FC2-OMU] - 123456.mp4"),
+                           ("10musume-081726_01", "081726_01-10MU.mp4"),
+                           ("ABC-123", "abc-123.mp4"),
+                           ("N0852", "n0852.mp4")):
+            root = tempfile.mkdtemp()
+            self.addCleanup(shutil.rmtree, root, True)
+            folder = os.path.join(root, code)
+            os.mkdir(folder)
+            for name in (part, "spam clip.mp4"):
+                open(os.path.join(folder, name), "wb").close()
+            subprocess.run([sys.executable, script, root, "--apply"], check=True, capture_output=True)
+            self.assertEqual(os.listdir(folder), [code + ".mp4"], code)
+
+
+class LooseFilePreviewTest(unittest.TestCase):
+    def test_the_preview_counts_loose_files_and_changes_nothing(self):
+        import tempfile
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        src, lib = os.path.join(root, "in"), os.path.join(root, "lib")
+        os.makedirs(os.path.join(lib, "FC2-PPV-1234568"))
+        os.makedirs(src)
+        for path, size in ((os.path.join(lib, "FC2-PPV-1234568", "FC2-PPV-1234568.mp4"), 10),
+                           (os.path.join(src, "[FC2-PPV] - 1234567_1.mp4"), 100),
+                           (os.path.join(src, "[FC2-PPV] - 1234567_2.mp4"), 50),
+                           (os.path.join(src, "FC2-PPV-1234568.mp4"), 1000),
+                           (os.path.join(src, "FC2-PPV-1234569.txt"), 5)):
+            with open(path, "wb") as f:
+                f.write(b"x" * size)
+        before = sorted(os.listdir(src))
+        script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "migrate_fc2.py")
+        out = subprocess.run([sys.executable, script], check=True, capture_output=True, text=True,
+                             env=dict(os.environ, VAULT_IMPORT_SRC=src, VAULT_LIBRARY=lib)).stdout
+        self.assertRegex(out, r"FC2-PPV-1234567\s+150\.0B\s+-\s+MOVE \(add\)")
+        self.assertRegex(out, r"FC2-PPV-1234568\s+1000\.0B\s+10\.0B\s+REPLACE TARGET")
+        self.assertNotIn("1234569", out)
+        self.assertEqual(sorted(os.listdir(src)), before)
+
+
+class BracketedCodeTest(unittest.TestCase):
+    """The closing bracket may sit between the prefix and the number."""
+
+    def test_codes_are_recognised(self):
+        import rename_fc2
+        for name, code in (("[FC2-PPV] - 1234567", "FC2-PPV-1234567"),
+                           ("[FC2-PPV]1234567", "FC2-PPV-1234567"),
+                           ("[FC2] 1234567", "FC2-PPV-1234567"),
+                           ("(FC2 PPV) 1234567 title", "FC2-PPV-1234567"),
+                           ("[FC2-PPV-1234567]", "FC2-PPV-1234567"),
+                           ("fc2-ppv-1234567-HD", "FC2-PPV-1234567"),
+                           ("[FC2-OMU] - 123456 - title", "FC2-OMU-123456"),
+                           ("FC2-OMU-123456", "FC2-OMU-123456"),
+                           ("1234567", None)):
+            self.assertEqual(rename_fc2.identify(name), code, name)
+
+    def test_a_loose_file_gets_its_folder_and_clean_name(self):
+        import tempfile
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        open(os.path.join(root, "[FC2-PPV] - 1234567.mp4"), "wb").close()
+        script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rename_fc2.py")
+        subprocess.run([sys.executable, script, root, "--apply"], check=True, capture_output=True)
+        self.assertEqual(os.listdir(root), ["FC2-PPV-1234567"])
+        self.assertEqual(os.listdir(os.path.join(root, "FC2-PPV-1234567")), ["FC2-PPV-1234567.mp4"])
+
+
 if __name__ == "__main__":
     unittest.main()

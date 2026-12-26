@@ -24,6 +24,7 @@ A feature‑by‑feature walkthrough. To install, download Vault for Mac or Wind
     - [HTTPS](#https)
     - [Updates](#updates)
     - [Nightly](#nightly)
+    - [Repair](#repair)
 11. [Using Vault on your phone](#11-using-vault-on-your-phone)
 12. [Subtitles (Japanese → English)](#12-subtitles-japanese--english)
 13. [The nightly run](#13-the-nightly-run)
@@ -285,7 +286,7 @@ The key idea is **verification**: it checks whether any code in her online filmo
 
 ## 10. Settings
 
-Open **Settings** from the **☰ Tools** menu. The tabs: Library, Tags, Actresses, Sources, Scene model, Subtitles, Nightly, HTTPS and Updates.
+Open **Settings** from the **☰ Tools** menu. The tabs: Library, Tags, Actresses, Sources, Scene model, Subtitles, Nightly, Repair, HTTPS and Updates.
 
 ### Scene model
 
@@ -430,6 +431,30 @@ Switch the nightly run on, set the hours it may work in, and tick what it should
 metadata, scene markers, subtitles, scrub previews. **Run now** does the same at once, for at most the window's
 length; **Stop** ends it. *Status* shows the next run and what the last one did. Details in
 [The nightly run](#13-the-nightly-run).
+
+### Repair
+
+Some movies have a fault in the file itself, so they misbehave in every player. This tab finds two common
+ones and fixes them. A scan changes nothing.
+
+- **🔊 Sound out of step** — sellers join recordings into one file, and when one was recorded with 44.1 kHz
+  sound and the next with 48 kHz, the file labels it all as the first. From the join on the sound is missing
+  for minutes, then a little too slow and too low, and drifts away from the picture. The check reads only
+  each file's index: thousands of movies in minutes. The repair makes the sound new at the right rates and
+  copies the picture bit for bit; subtitles after the join are moved along. The list also names files that
+  are cut off, damaged or not really an `.mp4`; those need a new download.
+- **▤ Interlaced picture** — stripes like a comb on everything that moves, because each frame holds two
+  moments. The check looks at a few short pieces of every movie (a few seconds each, longer over a slow
+  network); it pauses while you're watching something, and after **Stop** the next scan carries on. The
+  repair gives each half its own frame, so 30 pictures a second become 60 and movement gets smoother. The
+  picture is encoded again at high quality: that takes about half the movie's length on a fast computer,
+  and the file gets 2 to 4 times bigger.
+
+Untick what you want left alone, then **Repair**. Vault builds the new file in its cache folder (it needs
+the free space), checks it, and only then lets it take the movie's place, under the same name: markers,
+tags, ratings and favourites stay. **The original moves to `_vault_trash`** in the library (the system trash
+if the library is on the internal disk), so you can put it back; it takes up space until you empty that
+folder. If anything goes wrong along the way, the movie stays as it was.
 
 ---
 

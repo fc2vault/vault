@@ -82,6 +82,7 @@ Runs entirely on your machine. No cloud, no accounts, no telemetry — a single 
 - **Delete** a movie (from the player), several at once (multi‑select), or a whole actress and her movies (from her overview) — always confirmed; files are **moved to a recoverable trash**, never hard‑deleted. Deleting an actress trashes only titles where she is the sole performer; shared co‑star titles are kept
 
 **Runs by itself**
+- **Repair** (Settings → Repair): finds movies whose sound drifts away after a join (44.1 and 48 kHz recordings in one file) or whose picture is interlaced (comb-like stripes), and fixes them; the original goes to the trash folder
 - **Nightly run** (Settings → Nightly): inside a time window you choose, Vault imports new downloads (with the Import window's choices made up front), looks up metadata for **new** movies only (a miss is retried after a week, not every night), places scene markers, writes subtitles and makes scrub previews — each step stops when the window ends and carries on the next night
 - **Updates inside the app** (Settings → Updates): Vault checks GitHub once a day, and **Update** downloads, verifies and installs the new version, then reopens — your library and settings stay. A newer catalog that comes with it is merged into yours
 - **HTTPS in one click** (Settings → HTTPS) for phones and other computers, with Vault's own certificate
@@ -299,7 +300,7 @@ The detailed, screenshot‑driven guide lives in **[`docs/USER_GUIDE.md`](docs/U
 - Organizing the library folder (by `<CODE>` and **by actress**)
 - Scanning & enriching from the web (and how an actress is verified)
 - Scene markers, English subtitles and the nightly run
-- Settings: library, **tags + translations**, **actresses + dedup**, sources, scene model, subtitles, nightly, HTTPS, updates
+- Settings: library, **tags + translations**, **actresses + dedup**, sources, scene model, subtitles, nightly, repair, HTTPS, updates
 - Connecting the optional **fc2ppv‑db** source
 
 ## How metadata works
@@ -458,6 +459,8 @@ scenetag.py          # placing markers (Settings → Scene model → Place marke
 scene_tagger.py, vault_scene_tagger/   # the scene tagger itself
 final_tags.py        # which of the model's markers the player shows (one per change of action)
 nightly.py           # the nightly run (Settings → Nightly)
+repair.py            # finding and fixing faulty files (Settings → Repair)
+mp4index.py          # reads an .mp4's index, for repair.py
 scrub.py             # scrub previews (frames along the player's seek bar)
 tlsgen.py            # HTTPS certificates (Settings → HTTPS)
 updater.py           # in-app updates (Settings → Updates)

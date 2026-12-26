@@ -73,10 +73,11 @@ def needs_reflag(folder_name, entry_names):
 # FC2 in any observed spelling:
 #   FC2-PPV-1234567 / FC2PPV 1234567 / FC2PPV-1234567 / fc2-ppv-1234567-HD
 #   (無修正) FC2 PPV 1790483 ... / FC2-3061625 (bare "FC2" + number, no "PPV")
+#   [FC2-PPV] - 1234567 (the closing bracket sits between the prefix and the number)
 # "PPV" is optional so bare `FC2-<number>` folders normalize to FC2-PPV-<number>.
 # FC2-OMU is unaffected: the letters "OMU" block the digits, so this misses it
 # and _fc2_omu (tried next) catches it.
-FC2_RE = re.compile(r"FC2[\s_\-]*(?:PPV[\s_\-]*)?([0-9]{5,10})", re.IGNORECASE)
+FC2_RE = re.compile(r"FC2[\s_\-\])]*(?:PPV[\s_\-\])]*)?([0-9]{5,10})", re.IGNORECASE)
 
 # Tokyo-Hot style N-code, e.g. "[Uncensored HD] N0852 ..." -> N0852
 NCODE_RE = re.compile(r"(?<![A-Za-z0-9])N([0-9]{3,4})(?![0-9])", re.IGNORECASE)
@@ -86,7 +87,7 @@ JAV_RE = re.compile(r"(?<![A-Za-z])([A-Za-z]{2,6})[\s_\-]?([0-9]{2,5})(?![0-9])"
 
 
 # FC2-OMU is a separate FC2 category, e.g. "[FC2-OMU] - 340671 ..." -> FC2-OMU-340671
-FC2_OMU_RE = re.compile(r"FC2[\s_\-]*OMU[\s_\-]*([0-9]{5,10})", re.IGNORECASE)
+FC2_OMU_RE = re.compile(r"FC2[\s_\-\])]*OMU[\s_\-\])]*([0-9]{5,10})", re.IGNORECASE)
 
 # 10Musume: date-based scene code MMDDYY_NN with a "10MU"/"10musume" studio tag,
 #   e.g. "081726_01-10MU" or "4k688.com@081726_01-10MU.mp4" -> 10musume-081726_01
@@ -305,7 +306,9 @@ def process_folder(folder_path, target_base, runner, min_bytes):
         # A small video is only spam if it does NOT reference this release's
         # number — that distinguishes ad clips (e.g. "台湾uu美少女直播") from a
         # genuine short part (e.g. "...4942041_2.mp4"), which we always keep.
-        release_number = re.sub(r"\D", "", target_base)
+        # The number is what ends the code: not the 2 of "FC2" or the 10 of "10musume".
+        m = re.search(r"[0-9][0-9_]*$", target_base)
+        release_number = m.group(0) if m else ""
         if size < min_bytes and release_number and release_number not in entry:
             print(f"      (small spam clip {human(size)})", end=" ")
             runner.delete_file(entry_path)

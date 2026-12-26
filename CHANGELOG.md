@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.15.0 — Repair
+
+- **Settings → Repair (new): find movies with a fault in the file, and fix them.** Two checks over the
+  whole library, each with its own list to pick from:
+  - **Sound out of step**: movies joined from recordings with 44.1 and 48 kHz sound, all labelled as one.
+    After the join the sound is missing for minutes, then too slow and too low, and drifts away from the
+    picture. Found from the file's index alone, so thousands of movies take minutes. The repair makes the
+    sound new at the right rates, copies the picture bit for bit and moves the subtitles along. Files that
+    are cut off, damaged or not really an .mp4 are listed too.
+  - **Interlaced picture**: comb-like stripes on everything that moves. The repair gives each half its own
+    frame (30 pictures a second become 60) and encodes the picture again at high quality.
+  - A scan changes nothing. A repair is checked before it takes the movie's place, and the original
+    moves to the trash folder.
+- **About the "hole in the sound" in 1.14.1:** in the movie that led to it, the hole was this fault, not
+  a real gap. Repair such a movie, and its subtitles are put right with it.
+- **Import: codes with the prefix in brackets are recognised**, like `[FC2-PPV] - 1234567.mp4` and
+  `[FC2-OMU] - 123456`. They used to stay in the download folder.
+- **Import: short parts of an FC2 or 10musume movie are no longer deleted as spam.** A video under 80 MB
+  is kept when its name has the movie's number; for these codes the number was compared wrongly.
+- **Import: the preview lists loose files too.** It said "0 add" for movies lying directly in the
+  download folder, and never offered to replace an older copy with one of them.
+
 ## 1.14.1 — Subtitles that know the words
 
 - **Player: the list on the left centres the playing movie.** Its parts sit in the middle of the list,
