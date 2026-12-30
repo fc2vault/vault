@@ -4,6 +4,8 @@
 
 Runs entirely on your machine. No cloud, no accounts, no telemetry — a single Python file serves a single HTML page. The UI is fully responsive, so the same page works on a phone over your LAN or VPN.
 
+**Website:** [fc2vault.vaultkey.workers.dev](https://fc2vault.vaultkey.workers.dev)
+
 **Download:** [Mac — Apple Silicon](https://github.com/fc2vault/vault/releases/latest/download/Vault-mac-apple-silicon.dmg) · [Mac — Intel](https://github.com/fc2vault/vault/releases/latest/download/Vault-mac-intel.dmg) · [Windows](https://github.com/fc2vault/vault/releases/latest/download/Vault-windows-setup.exe) — everything included (its own Python and ffmpeg), nothing else to install. Linux: [from source](#install).
 
 > **Read [Privacy & safety](#privacy--safety) before exposing it.** Vault listens on **all interfaces** and has **no login**. **Settings → HTTPS → Turn on HTTPS** encrypts the traffic ([HTTPS](#https)), but it is not a login. On a trusted home network that is the point; it is not safe to port‑forward to the internet.
